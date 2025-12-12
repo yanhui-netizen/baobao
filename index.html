@@ -1,11 +1,413 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>温馨祝福</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Microsoft YaHei', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #box {
+            width: 100vw;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: linear-gradient(to bottom, #87e8eb 0%, #c2f7f9 100%);
+            z-index: 1;
+        }
+
+        .modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            z-index: 1000;
+            max-width: 80%;
+            min-width: 280px;
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-title {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: #d35400;
+            font-weight: bold;
+        }
+
+        .modal-message {
+            margin-bottom: 20px;
+            line-height: 1.5;
+            color: #2c3e50;
+        }
+
+        .modal-button {
+            background-color: #e67e22;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .modal-button:hover {
+            background-color: #d35400;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .wish-modal {
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 70%;
+            min-width: 200px;
+            animation: float 5s infinite ease-in-out;
+            word-break: break-word;
+            border-left: 4px solid #e67e22;
+            z-index: 998;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0.5deg);
+            }
+
+            50% {
+                transform: translateY(-15px) rotate(-0.5deg);
+            }
+        }
+
+        .wish-text {
+            font-size: 18px;
+            color: #2c3e50;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            z-index: 999;
+            display: none;
+        }
+
+        .snowflake {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1em;
+            user-select: none;
+            pointer-events: none;
+            z-index: 100;
+            text-shadow: 0 0 3px rgba(255, 255, 255, 0.5);
+        }
+
+        @media (max-width: 600px) {
+            .modal {
+                max-width: 90%;
+                padding: 15px;
+            }
+
+            .modal-title {
+                font-size: 20px;
+            }
+
+            .wish-modal {
+                max-width: 85%;
+                padding: 10px;
+            }
+
+            .wish-text {
+                font-size: 16px;
+            }
+        }
+    </style>
 </head>
+
 <body>
-    你好
+    <!-- 背景 -->
+    <div id="box"></div>
+    <!-- 初始提示模态框 -->
+    <div class="modal" id="initialModal">
+        <div class="modal-title">🎉 温馨祝福 🎉</div>
+        <div class="modal-message">您有一份温馨祝福礼物，确定要打开吗？</div>
+        <button class="modal-button" id="openGift">打开礼物</button>
+    </div>
+    <!-- 背景遮罩 -->
+    <div class="background" id="background"></div>
+
+    <script>
+        const wishes = [
+            "愿你每天都有好心情，事事顺心！",
+            "祝你健康快乐，平安幸福每一天！",
+            "愿你的生活充满阳光，温暖如春！",
+            "祝你事业蒸蒸日上，前程似锦！",
+            "愿你的爱情甜蜜美满，幸福长久！",
+            "祝你家庭和睦，其乐融融！",
+            "愿你的梦想早日实现，心想事成！",
+            "祝你天天开心，笑口常开！",
+            "愿你的生活多姿多彩，精彩纷呈！",
+            "祝你平安健康，无忧无虑！",
+            "愿你的每一天都充满希望和活力！",
+            "祝你心想事成，万事如意！",
+            "愿你的未来光明灿烂，前程无忧！",
+            "祝你幸福安康，快乐永远！",
+            "愿你的生活如诗如画，美丽动人！",
+            "祝你吉星高照，好运连连！",
+            "愿你的心情永远晴朗，快乐无忧！",
+            "祝你友谊长存，情谊深厚！",
+            "愿你的每一天都充满惊喜和欢乐！",
+            "祝你财源广进，富贵吉祥！",
+            "愿你的事业更上一层楼，成就非凡！",
+            "祝你青春永驻，容颜不老！",
+            "愿你的生活充满爱和温暖！",
+            "祝你步步高升，平步青云！",
+            "愿你的每一天都充满阳光和希望！",
+            "祝你幸福美满，阖家欢乐！",
+            "愿你的梦想成真，前程似锦！",
+            "祝你快乐每一天，幸福到永远！",
+            "愿你的生活充满欢声笑语！",
+            "祝你吉祥如意，好运常伴！",
+            "愿你的每一天都精彩无限！",
+            "祝你心想事成，梦想成真！",
+            "愿你的生活充满美好和惊喜！",
+            "祝你健康长寿，福寿双全！",
+            "愿你的每一天都充满正能量！",
+            "祝你事业有成，名利双收！",
+            "愿你的爱情甜蜜如蜜，幸福美满！",
+            "祝你家庭幸福，和和美美！",
+            "愿你的每一天都充满快乐和满足！",
+            "祝你吉星高照，福气满满！",
+            "愿你的生活充满阳光和温暖！",
+            "祝你平安喜乐，万事胜意！",
+            "愿你的每一天都充满希望和力量！",
+            "祝你幸福安康，快乐无忧！",
+            "愿你的生活充满欢笑和温馨！",
+            "祝你前程似锦，一帆风顺！",
+            "愿你的每一天都充满爱和关怀！",
+            "祝你心想事成，好运不断！",
+            "愿你的生活充满美好和幸福！",
+            "祝你健康快乐，永远年轻！",
+            "愿你的每一天都充满阳光和活力！",
+            "祝你幸福美满，快乐常伴！",
+            "愿你的梦想早日实现，前程无忧！",
+            "祝你吉祥如意，福星高照！",
+            "愿你的生活充满欢乐和惊喜！",
+            "祝你平安健康，幸福永远！",
+            "愿你的每一天都充满希望和快乐！",
+            "祝你事业顺利，步步高升！",
+            "愿你的爱情甜蜜美满，白头偕老！",
+            "祝你家庭和睦，幸福安康！",
+            "愿你的每一天都充满欢笑和温馨！",
+            "祝你吉星高照，好运连连！",
+            "愿你的生活充满阳光和温暖！",
+            "祝你平安喜乐，万事如意！",
+            "愿你的每一天都充满希望和力量！",
+            "祝你幸福安康，快乐无忧！",
+            "愿你的生活充满欢笑和温馨！",
+            "祝你前程似锦，一帆风顺！",
+            "愿你的每一天都充满爱和关怀！",
+            "祝你心想事成，好运不断！",
+            "愿你的生活充满美好和幸福！",
+            "祝你健康快乐，永远年轻！",
+            "愿你的每一天都充满阳光和活力！",
+            "祝你幸福美满，快乐常伴！",
+            "愿你的梦想早日实现，前程无忧！",
+            "祝你吉祥如意，福星高照！",
+            "愿你的生活充满欢乐和惊喜！",
+            "祝你平安健康，幸福永远！",
+            "愿你的每一天都充满希望和快乐！"
+        ];
+
+        const initialModal = document.getElementById('initialModal');
+        const openGiftBtn = document.getElementById('openGift');
+        const background = document.getElementById('background');
+        const box = document.getElementById('box');
+
+        openGiftBtn.addEventListener('click', function () {
+            initialModal.style.display = 'none';
+            // background.style.display = 'block';
+            startWishes();
+            createAdvancedSnowflakes();
+        });
+
+        function startWishes() {
+            let count = 0;
+            const interval = setInterval(() => {
+                if (count < wishes.length) {
+                    createWishModal(wishes[count]);
+                    count++;
+                } else {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        showFinalMessage();
+                    }, 1000);
+                }
+            }, 300);
+        }
+
+        function createWishModal(text) {
+            const modal = document.createElement('div');
+            modal.className = 'wish-modal';
+
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+            const left = Math.random() * (screenWidth - 250);
+            const top = Math.random() * (screenHeight - 150);
+            modal.style.left = `${left}px`;
+            modal.style.top = `${top}px`;
+
+            const duration = 5 + Math.random() * 5;
+            modal.style.animationDuration = `${duration}s`;
+
+            const colors = ['#fff9c4', '#f8bbd0', '#c8e6c9', '#bbdefb', '#d1c4e9'];
+            const bgColor = colors[Math.floor(Math.random() * colors.length)];
+            modal.style.backgroundColor = bgColor;
+
+            const rotation = Math.random() * 5 - 2.5;
+            modal.style.transform = `rotate(${rotation}deg)`;
+
+            const wishText = document.createElement('p');
+            wishText.className = 'wish-text';
+            wishText.textContent = text;
+            modal.appendChild(wishText);
+
+            document.body.appendChild(modal);
+
+            setTimeout(() => {
+                modal.style.transition = 'opacity 0.5s, transform 0.5s';
+                modal.style.opacity = '0';
+                modal.style.transform = 'translateY(-30px) rotate(5deg)';
+                setTimeout(() => {
+                    modal.remove();
+                }, 500);
+            }, 5000);
+        }
+
+        function showFinalMessage() {
+            const finalModal = document.createElement('div');
+            finalModal.className = 'modal';
+            finalModal.innerHTML = `
+    <div class="modal-title">🎊 祝福完毕 🎊</div>
+    <div class="modal-message">温馨祝福已全部送达！愿您幸福安康，快乐永远！</div>
+    <button class="modal-button" id="closeBtn">关闭</button>
+  `;
+            document.body.appendChild(finalModal);
+
+            document.getElementById('closeBtn').addEventListener('click', function () {
+                finalModal.style.transition = 'all 0.3s';
+                finalModal.style.opacity = '0';
+                finalModal.style.transform = 'translate(-50%, -50%) scale(0.9)';
+                setTimeout(() => {
+                    finalModal.remove();
+                    background.style.display = 'none';
+                    setTimeout(() => {
+                        initialModal.style.display = 'block';
+                        initialModal.style.opacity = '1';
+                    }, 300);
+                }, 300);
+            });
+        }
+
+        function createAdvancedSnowflakes() {
+            const snowflakesCount = 100;
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+
+            for (let i = 0; i < snowflakesCount; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                snowflake.innerHTML = ['❄', '❅', '❆'][Math.floor(Math.random() * 3)];
+
+                const startX = Math.random() * screenWidth;
+                const startY = Math.random() * -100 - 50;
+                const size = Math.random() * 0.7 + 0.5;
+                snowflake.style.fontSize = `${size}em`;
+
+                const opacity = Math.random() * 0.5 + 0.5;
+                snowflake.style.opacity = opacity;
+
+                const swing = Math.random() * 30 + 10;
+                const speed = Math.random() * 2 + 1;
+                const leftSpeed = Math.random() * 0.5 + 0.2;
+
+                snowflake.style.left = `${startX}px`;
+                snowflake.style.top = `${startY}px`;
+                document.body.appendChild(snowflake);
+
+                let x = startX;
+                let y = startY;
+                let direction = Math.random() > 0.5 ? 1 : -1;
+                let phase = Math.random() * Math.PI * 2;
+
+                function animateSnowflake() {
+                    y += speed;
+                    phase += 0.02;
+                    x = startX + Math.sin(phase) * swing * direction;
+
+                    if (y > screenHeight || x < -50 || x > screenWidth + 50) {
+                        x = Math.random() * screenWidth;
+                        y = Math.random() * -100 - 50;
+                        direction = Math.random() > 0.5 ? 1 : -1;
+                        phase = Math.random() * Math.PI * 2;
+                    }
+
+                    snowflake.style.left = `${x}px`;
+                    snowflake.style.top = `${y}px`;
+                    requestAnimationFrame(animateSnowflake);
+                }
+
+                animateSnowflake();
+            }
+        }
+
+        window.addEventListener('load', function () {
+            if (window.innerWidth <= 600) {
+                const modals = document.querySelectorAll('.modal');
+                modals.forEach(modal => {
+                    modal.style.maxWidth = '90%';
+                    modal.style.padding = '15px';
+                });
+
+                const titles = document.querySelectorAll('.modal-title');
+                titles.forEach(title => {
+                    title.style.fontSize = '20px';
+                });
+            }
+        });
+    </script>
 </body>
+
 </html>
